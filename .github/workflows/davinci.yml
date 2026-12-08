@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Fix RealTimeClockLibNull
+        run: sed -i '/MdePkg\/MdePkg.dec/a \  EmbeddedPkg\/EmbeddedPkg.dec' Silicon/Silicium/SiliciumPkg/Library/RealTimeClockLibNull/RealTimeClockLibNull.inf
       - name: Build UEFI for active devices
         run: bash ./setup_env.sh -p apt && bash ./build_uefi.sh -d davinci -r DEBUG
 
