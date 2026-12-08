@@ -8,10 +8,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Setup Environment
         run: bash ./setup_env.sh -p apt
       - name: Fix RealTimeClockLibNull
-        run: sed -i '/\[Packages\]/a \  EmbeddedPkg/EmbeddedPkg.dec' Silicon/Silicium/SiliciumPkg/Library/RealTimeClockLibNull/RealTimeClockLibNull.inf
+        run: |
+          git submodule update --init --recursive
+          find . -name "RealTimeClockLibNull.inf" -exec sed -i '/\[Packages\]/a \  EmbeddedPkg/EmbeddedPkg.dec' {} +
+          if [ ! -f "Mu_Basecore/EmbeddedPkg/Include/Library/RealTimeClockLib.h" ] && [ -z "$(find . -name 'RealTimeClockLib.h')" ]; then
+            find . -name "RealTimeClockLibNull.c" -exec sed -i 's|#include <Library/RealTimeClockLib.h>|// #include <Library/RealTimeClockLib.h>|g' {} +
+          fi
       - name: Build UEFI for active devices
         run: bash ./build_uefi.sh -d davinci -r DEBUG
 
