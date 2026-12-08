@@ -8,10 +8,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Setup Environment
+        run: bash ./setup_env.sh -p apt
       - name: Fix RealTimeClockLibNull
-        run: sed -i '/MdePkg\/MdePkg.dec/a \  EmbeddedPkg\/EmbeddedPkg.dec' Silicon/Silicium/SiliciumPkg/Library/RealTimeClockLibNull/RealTimeClockLibNull.inf
+        run: sed -i '/\[Packages\]/a \  EmbeddedPkg/EmbeddedPkg.dec' Silicon/Silicium/SiliciumPkg/Library/RealTimeClockLibNull/RealTimeClockLibNull.inf
       - name: Build UEFI for active devices
-        run: bash ./setup_env.sh -p apt && bash ./build_uefi.sh -d davinci -r DEBUG
+        run: bash ./build_uefi.sh -d davinci -r DEBUG
 
       - name: Upload UEFI images
         uses: actions/upload-artifact@v4
