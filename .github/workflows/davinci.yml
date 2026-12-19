@@ -14,7 +14,8 @@ jobs:
         run: bash ./setup_env.sh -p apt
       - name: Fix RealTimeClockLibNull
         run: |
-        find . -name "RealTimeClockLibNull.c" -exec sed -i 's|#include <Library/RealTimeClockLib.h>|#include <Uefi.h>|g' {} +
+        find . -name "RealTimeClockLibNull.c" -exec \
+      sed -i 's|Library/RealTimeClockLib.h|Uefi.h|g' {} +
       - name: Build UEFI for active devices
         run: bash ./build_uefi.sh -d davinci -r DEBUG
       - name: Upload UEFI images
