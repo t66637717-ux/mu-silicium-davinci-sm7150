@@ -14,17 +14,13 @@ jobs:
         run: bash ./setup_env.sh -p apt
       - name: Fix RealTimeClockLibNull
         run: |
-          find . -name "RealTimeClockLibNull.inf" -exec sed -i '/\[Packages\]/a \  EmbeddedPkg/EmbeddedPkg.dec\n  PcAtChipsetPkg/PcAtChipsetPkg.dec' {} +
-          if [ -z "$(find Mu_Basecore -name 'RealTimeClockLib.h')" ]; then
-            mkdir -p Silicon/Silicium/SiliciumPkg/Include/Library
-            printf '#ifndef _REAL_TIME_CLOCK_LIB_H_\n#define _REAL_TIME_CLOCK_LIB_H_\n#include <Uefi.h>\nEFI_STATUS EFIAPI LibRtcInitialize (IN EFI_HANDLE ImageHandle, IN EFI_SYSTEM_TABLE *SystemTable);\n#endif\n' > Silicon/Silicium/SiliciumPkg/Include/Library/RealTimeClockLib.h
-          fi
+        find . -name "RealTimeClockLibNull.c" -exec sed -i 's|#include <Library/RealTimeClockLib.h>|#include <Uefi.h>|g' {} +
       - name: Build UEFI for active devices
         run: bash ./build_uefi.sh -d davinci -r DEBUG
-
       - name: Upload UEFI images
         uses: actions/upload-artifact@v4
         with:
           name: uefi-images
           path: ./Mu-davinci.img
           compression-level: 9
+          
