@@ -13,9 +13,7 @@ jobs:
       - name: Setup Environment
         run: bash ./setup_env.sh -p apt
       - name: Fix RealTimeClockLibNull
-        run: |
-        find . -name "RealTimeClockLibNull.c" -exec \
-      sed -i 's|Library/RealTimeClockLib.h|Uefi.h|g' {} +
+        run: python3 -c "import glob; [open(p,'w').write(open(p).read().replace('Library/RealTimeClockLib.h','Uefi.h')) for p in glob.glob('**/RealTimeClockLibNull.c',recursive=True)]"
       - name: Build UEFI for active devices
         run: bash ./build_uefi.sh -d davinci -r DEBUG
       - name: Upload UEFI images
@@ -24,4 +22,3 @@ jobs:
           name: uefi-images
           path: ./Mu-davinci.img
           compression-level: 9
-          
